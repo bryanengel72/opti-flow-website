@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { ArrowRight, Bot, Zap, Maximize, MousePointer2 } from 'lucide-react';
+import { getCalApi } from '@calcom/embed-react';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -59,7 +60,7 @@ const Navbar = () => {
           <a href="#philosophy" className="link-lift">Philosophy</a>
           <a href="#protocol" className="link-lift">Protocol</a>
         </div>
-        <MagneticButton className="!py-2 !px-6 !bg-primary !text-dark text-sm">
+        <MagneticButton onClick={() => window.open('https://cal.com/bryan-engel-amlxcu/30min', '_blank')} className="!py-2 !px-6 !bg-primary !text-dark text-sm" data-cal-link="bryan-engel-amlxcu/30min">
           Book
         </MagneticButton>
       </div>
@@ -103,7 +104,7 @@ const Hero = () => {
           Revolutionizing business operations with no-code AI solutions tailored for efficiency and growth.
         </p>
         <div className="hero-text">
-          <MagneticButton className="!bg-accent !text-dark text-lg px-10 py-4">
+          <MagneticButton onClick={() => window.open('https://cal.com/bryan-engel-amlxcu/30min', '_blank')} className="!bg-accent !text-dark text-lg px-10 py-4" data-cal-link="bryan-engel-amlxcu/30min">
             Book Call Now <ArrowRight className="w-5 h-5" />
           </MagneticButton>
         </div>
@@ -445,7 +446,7 @@ const Pricing = () => {
           <p className="font-sans text-xl text-dark/70 mb-12 max-w-lg mx-auto">
             Connect with Opti-Flow today and let's build the perfect custom AI solution for your operations.
           </p>
-          <MagneticButton className="!text-lg !px-12 !py-5 shadow-xl">
+          <MagneticButton onClick={() => window.open('https://cal.com/bryan-engel-amlxcu/30min', '_blank')} className="!text-lg !px-12 !py-5 shadow-xl" data-cal-link="bryan-engel-amlxcu/30min">
             Book a Consultation
           </MagneticButton>
         </div>
@@ -494,6 +495,21 @@ const Footer = () => {
 };
 
 function App() {
+  useEffect(() => {
+    (async function () {
+      const cal = await getCalApi();
+      cal("ui", {
+        theme: "light",
+        cssVarsPerTheme: {
+          light: { "cal-brand": "#D4EEFF" },
+          dark: { "cal-brand": "#D4EEFF" }
+        },
+        hideEventTypeDetails: false,
+        layout: "month_view"
+      });
+    })();
+  }, []);
+
   return (
     <main className="w-full bg-background min-h-screen font-sans selection:bg-accent selection:text-dark">
       <Navbar />
