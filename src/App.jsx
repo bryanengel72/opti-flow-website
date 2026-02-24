@@ -332,25 +332,26 @@ const Philosophy = () => {
   );
 };
 
-const ProtocolCard = ({ step, title, desc, animType, zIndex }) => {
-  const cardRef = useRef(null);
+const ProtocolCard = ({ step, title, desc, animType, zIndex, isLast }) => {
+  const containerRef = useRef(null);
+  const contentRef = useRef(null);
   const visualRef = useRef(null);
 
   useGSAP(() => {
-    ScrollTrigger.create({
-      trigger: cardRef.current,
-      start: 'top top',
-      end: '+=100%',
-      pin: true,
-      pinSpacing: false,
-      scrub: true,
-      animation: gsap.to(cardRef.current, {
-        scale: 0.9,
-        filter: 'blur(20px)',
-        opacity: 0.5,
-        ease: 'none'
-      })
-    });
+    if (!isLast) {
+      ScrollTrigger.create({
+        trigger: containerRef.current,
+        start: 'top top',
+        end: '+=100%',
+        scrub: true,
+        animation: gsap.to(contentRef.current, {
+          scale: 0.9,
+          filter: 'blur(20px)',
+          opacity: 0.5,
+          ease: 'none'
+        })
+      });
+    }
 
     if (animType === 'rotate') {
       gsap.to(visualRef.current, { rotation: 360, duration: 20, repeat: -1, ease: 'linear' });
@@ -359,40 +360,42 @@ const ProtocolCard = ({ step, title, desc, animType, zIndex }) => {
     } else {
       gsap.to(visualRef.current, { strokeDashoffset: 0, duration: 2, repeat: -1, ease: 'power1.inOut', yoyo: true });
     }
-  }, { scope: cardRef });
+  }, { scope: containerRef });
 
   return (
-    <div ref={cardRef} className="w-full h-[100dvh] bg-background flex items-center justify-center p-6 md:p-12 absolute top-0 left-0" style={{ zIndex }}>
-      <div className="max-w-6xl w-full grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-        <div>
-          <div className="font-mono text-primary text-xl mb-4 py-1 px-3 bg-dark inline-block rounded-md">[{step}]</div>
-          <h2 className="font-sans font-bold text-4xl md:text-6xl mb-6">{title}</h2>
-          <p className="font-sans text-xl text-dark/70 text-balance leading-relaxed">
-            {desc}
-          </p>
-        </div>
-        <div className="aspect-square bg-dark/5 rounded-[3rem] flex items-center justify-center border border-dark/10 relative overflow-hidden">
-          {animType === 'rotate' && (
-            <div ref={visualRef} className="w-64 h-64 border-2 border-primary border-dashed rounded-full flex items-center justify-center">
-              <div className="w-48 h-48 border-2 border-accent border-dotted rounded-full"></div>
-            </div>
-          )}
-          {animType === 'scan' && (
-            <div className="w-64 h-64 border border-dark/20 rounded-xl relative overflow-hidden flex flex-wrap gap-2 p-2 justify-center content-center">
-              {Array.from({ length: 36 }).map((_, i) => <div key={i} className="w-8 h-8 rounded-sm bg-dark/10"></div>)}
-              <div ref={visualRef} className="absolute left-0 w-full h-1 bg-accent/80 shadow-[0_0_15px_rgba(168,230,61,0.5)]"></div>
-            </div>
-          )}
-          {animType === 'pulse' && (
-            <svg viewBox="0 0 200 100" className="w-[80%] stroke-primary stroke-2 fill-none overflow-visible">
-              <path
-                ref={visualRef}
-                d="M 0 50 L 50 50 L 70 20 L 90 80 L 110 20 L 130 80 L 150 50 L 200 50"
-                strokeDasharray="400"
-                strokeDashoffset="400"
-              />
-            </svg>
-          )}
+    <div ref={containerRef} className="w-full h-[100dvh] sticky top-0" style={{ zIndex }}>
+      <div ref={contentRef} className="w-full h-full bg-background flex items-center justify-center p-6 md:p-12 origin-top">
+        <div className="max-w-6xl w-full grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+          <div>
+            <div className="font-mono text-primary text-xl mb-4 py-1 px-3 bg-dark inline-block rounded-md">[{step}]</div>
+            <h2 className="font-sans font-bold text-4xl md:text-6xl mb-6">{title}</h2>
+            <p className="font-sans text-xl text-dark/70 text-balance leading-relaxed">
+              {desc}
+            </p>
+          </div>
+          <div className="aspect-square bg-dark/5 rounded-[3rem] flex items-center justify-center border border-dark/10 relative overflow-hidden">
+            {animType === 'rotate' && (
+              <div ref={visualRef} className="w-64 h-64 border-2 border-primary border-dashed rounded-full flex items-center justify-center">
+                <div className="w-48 h-48 border-2 border-accent border-dotted rounded-full"></div>
+              </div>
+            )}
+            {animType === 'scan' && (
+              <div className="w-64 h-64 border border-dark/20 rounded-xl relative overflow-hidden flex flex-wrap gap-2 p-2 justify-center content-center">
+                {Array.from({ length: 36 }).map((_, i) => <div key={i} className="w-8 h-8 rounded-sm bg-dark/10"></div>)}
+                <div ref={visualRef} className="absolute left-0 w-full h-1 bg-accent/80 shadow-[0_0_15px_rgba(168,230,61,0.5)]"></div>
+              </div>
+            )}
+            {animType === 'pulse' && (
+              <svg viewBox="0 0 200 100" className="w-[80%] stroke-primary stroke-2 fill-none overflow-visible">
+                <path
+                  ref={visualRef}
+                  d="M 0 50 L 50 50 L 70 20 L 90 80 L 110 20 L 130 80 L 150 50 L 200 50"
+                  strokeDasharray="400"
+                  strokeDashoffset="400"
+                />
+              </svg>
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -401,7 +404,7 @@ const ProtocolCard = ({ step, title, desc, animType, zIndex }) => {
 
 const Protocol = () => {
   return (
-    <section id="protocol" className="relative h-[300dvh] bg-background">
+    <section id="protocol" className="relative bg-background">
       <ProtocolCard
         step="01"
         title="Discovery"
@@ -422,6 +425,7 @@ const Protocol = () => {
         desc="Expand your digital capabilities effortlessly as your business grows and data compounds over time."
         animType="pulse"
         zIndex={30}
+        isLast={true}
       />
     </section>
   );
